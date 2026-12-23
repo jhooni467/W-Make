@@ -47,6 +47,7 @@ func _ready() -> void:
     _build_player()
     _fill_track()
     _build_ui()
+    _update_camera(1.0)
 
 
 func _process(delta: float) -> void:
@@ -576,16 +577,16 @@ func _make_button(parent: Control, text: String, size: Vector2, font_size: int) 
 
 func _style_button(button: Button) -> void:
     var normal := StyleBoxFlat.new()
-    normal.bg_color = Color(0.10, 0.20, 0.23, 0.92)
-    normal.border_color = Color(0.36, 0.62, 0.57, 0.95)
+    normal.bg_color = Color(0.28, 0.16, 0.51, 0.96)
+    normal.border_color = Color(0.38, 0.85, 0.78, 1.0)
     normal.set_border_width_all(2)
     normal.set_corner_radius_all(12)
     normal.set_content_margin_all(10)
 
     var hover := normal.duplicate() as StyleBoxFlat
-    hover.bg_color = Color(0.16, 0.31, 0.33, 0.98)
+    hover.bg_color = Color(0.41, 0.24, 0.67, 1.0)
     var pressed := normal.duplicate() as StyleBoxFlat
-    pressed.bg_color = Color(0.25, 0.43, 0.40, 1.0)
+    pressed.bg_color = Color(0.57, 0.29, 0.57, 1.0)
 
     button.add_theme_stylebox_override("normal", normal)
     button.add_theme_stylebox_override("hover", hover)
