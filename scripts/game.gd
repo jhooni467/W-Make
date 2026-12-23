@@ -532,7 +532,7 @@ func _spawn_segment(center_z: float) -> void:
             tree.pixel_size = 0.22 + randf_range(-0.025, 0.025)
             tree.billboard = BaseMaterial3D.BILLBOARD_ENABLED
             tree.shaded = false
-            tree.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+            tree.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
             tree.position = Vector3(side * randf_range(6.1, 8.1), 2.6, randf_range(-8.0, 8.0))
             tree.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             segment.add_child(tree)
@@ -754,7 +754,7 @@ func _input(event: InputEvent) -> void:
         if event.pressed:
             _touch_origin = event.position
         else:
-            var swipe := event.position - _touch_origin
+            var swipe: Vector2 = event.position - _touch_origin
             if swipe.length() > 70.0:
                 if absf(swipe.x) > absf(swipe.y):
                     _handle_button("right" if swipe.x > 0.0 else "left")
