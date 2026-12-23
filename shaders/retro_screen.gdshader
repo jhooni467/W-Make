@@ -7,7 +7,7 @@ uniform float scanline_strength : hint_range(0.0, 0.2, 0.005) = 0.045;
 uniform float dither_strength : hint_range(0.0, 0.08, 0.002) = 0.018;
 
 void fragment() {
-    vec2 grid_size = vec2(pixel_columns, pixel_columns * 0.5625);
+    vec2 grid_size = vec2(pixel_columns * 0.5625, pixel_columns);
     vec2 snapped_uv = (floor(SCREEN_UV * grid_size) + vec2(0.5)) / grid_size;
     vec4 source = texture(screen_texture, snapped_uv);
     float row = mod(floor(FRAGCOORD.y), 3.0);
