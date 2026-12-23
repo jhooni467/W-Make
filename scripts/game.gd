@@ -1,7 +1,7 @@
 extends Node3D
 
-const LANE_WIDTH: float = 2.35
-const TRACK_WIDTH: float = 8.0
+const LANE_WIDTH: float = 1.82
+const TRACK_WIDTH: float = 6.4
 const SEGMENT_LENGTH: float = 22.0
 const START_SPEED: float = 13.5
 const MAX_SPEED: float = 23.0
@@ -27,7 +27,7 @@ var _coin_count: int = 0
 var _next_segment_z: float = -10.0
 var _segment_index: int = 0
 var _time: float = 0.0
-var _running: bool = true
+var _running: bool = false
 var _paused: bool = false
 var _touch_origin: Vector2 = Vector2.ZERO
 
@@ -37,6 +37,8 @@ var _hint_label: Label
 var _pause_button: Button
 var _game_over_layer: Control
 var _game_over_score: Label
+var _start_layer: Control
+var _start_button: Button
 
 
 func _ready() -> void:
@@ -84,27 +86,27 @@ func _build_world() -> void:
     var world_environment := WorldEnvironment.new()
     var environment := Environment.new()
     environment.background_mode = Environment.BG_COLOR
-    environment.background_color = Color(0.12, 0.18, 0.25)
+    environment.background_color = Color(0.11, 0.08, 0.20)
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.64, 0.73, 0.82)
+    environment.ambient_light_color = Color(0.77, 0.68, 0.91)
     environment.ambient_light_energy = 0.72
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     environment.fog_enabled = true
-    environment.fog_light_color = Color(0.43, 0.58, 0.63)
+    environment.fog_light_color = Color(0.43, 0.31, 0.57)
     environment.fog_density = 0.008
     world_environment.environment = environment
     add_child(world_environment)
 
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
-    sun.light_color = Color(1.0, 0.82, 0.62)
+    sun.light_color = Color(1.0, 0.68, 0.60)
     sun.light_energy = 1.25
     sun.shadow_enabled = true
     add_child(sun)
 
     var fill_light := OmniLight3D.new()
     fill_light.position = Vector3(0.0, 7.0, 1.0)
-    fill_light.light_color = Color(0.47, 0.72, 1.0)
+    fill_light.light_color = Color(0.40, 0.72, 1.0)
     fill_light.light_energy = 0.45
     fill_light.omni_range = 22.0
     add_child(fill_light)
@@ -120,7 +122,7 @@ func _build_world() -> void:
 
     _camera = Camera3D.new()
     _camera.current = true
-    _camera.fov = 57.0
+    _camera.fov = 74.0
     _camera.near = 0.1
     _camera.far = 220.0
     add_child(_camera)
@@ -145,9 +147,9 @@ func _build_distant_backdrop() -> void:
 
 func _make_ground_texture() -> Texture2D:
     var image := Image.create(32, 32, false, Image.FORMAT_RGBA8)
-    var base := Color(0.24, 0.31, 0.27)
-    var dark := Color(0.17, 0.24, 0.22)
-    var light := Color(0.34, 0.39, 0.30)
+    var base := Color(0.22, 0.17, 0.34)
+    var dark := Color(0.14, 0.12, 0.25)
+    var light := Color(0.34, 0.25, 0.47)
     for y in range(32):
         for x in range(32):
             var color := base
@@ -161,8 +163,8 @@ func _make_ground_texture() -> Texture2D:
 
 func _make_backdrop_texture() -> Texture2D:
     var image := Image.create(128, 64, false, Image.FORMAT_RGBA8)
-    var top := Color(0.16, 0.27, 0.39)
-    var horizon := Color(0.83, 0.53, 0.36)
+    var top := Color(0.13, 0.12, 0.31)
+    var horizon := Color(0.94, 0.49, 0.54)
 
     for y in range(64):
         var blend := float(y) / 63.0
@@ -175,7 +177,7 @@ func _make_backdrop_texture() -> Texture2D:
         for x in range(91, 100):
             image.set_pixel(x, y, Color(1.0, 0.78, 0.48))
     for x in range(15, 28):
-        image.set_pixel(x, 13, Color(0.78, 0.79, 0.72))
+        image.set_pixel(x, 13, Color(0.94, 0.82, 0.88))
         image.set_pixel(x, 14, Color(0.78, 0.79, 0.72))
     for x in range(20, 25):
         image.set_pixel(x, 11, Color(0.78, 0.79, 0.72))
@@ -188,22 +190,22 @@ func _make_backdrop_texture() -> Texture2D:
         var ridge_far := 35 + int(5.0 * sin(float(x) * 0.105)) + int(2.0 * sin(float(x) * 0.29))
         var ridge_near := 43 + int(4.0 * sin(float(x) * 0.075 + 1.4))
         for y in range(ridge_far, 64):
-            image.set_pixel(x, y, Color(0.31, 0.39, 0.43))
+            image.set_pixel(x, y, Color(0.34, 0.27, 0.55))
         for y in range(ridge_near, 64):
-            image.set_pixel(x, y, Color(0.22, 0.34, 0.34))
+            image.set_pixel(x, y, Color(0.20, 0.34, 0.49))
         if x % 13 < 2:
             for y in range(51, 64):
-                image.set_pixel(x, y, Color(0.18, 0.29, 0.27))
+                image.set_pixel(x, y, Color(0.14, 0.26, 0.37))
     return ImageTexture.create_from_image(image)
 
 
 func _make_tree_texture() -> Texture2D:
     var image := Image.create(20, 30, false, Image.FORMAT_RGBA8)
     image.fill(Color(0.0, 0.0, 0.0, 0.0))
-    var leaves_a := Color(0.19, 0.38, 0.31)
-    var leaves_b := Color(0.31, 0.52, 0.37)
-    var shade := Color(0.13, 0.28, 0.27)
-    var trunk := Color(0.39, 0.25, 0.18)
+    var leaves_a := Color(0.12, 0.42, 0.43)
+    var leaves_b := Color(0.24, 0.76, 0.68)
+    var shade := Color(0.25, 0.23, 0.49)
+    var trunk := Color(0.36, 0.20, 0.30)
 
     for row in range(15):
         var half_width := 3 + int(float(row) * 0.55)
@@ -220,7 +222,7 @@ func _make_tree_texture() -> Texture2D:
         for x in range(8, 13):
             image.set_pixel(x, y, trunk)
     for x in range(7, 14):
-        image.set_pixel(x, 17, Color(0.51, 0.33, 0.22))
+        image.set_pixel(x, 17, Color(0.55, 0.29, 0.38))
     return ImageTexture.create_from_image(image)
 
 
@@ -232,15 +234,15 @@ func _build_player() -> void:
     _runner_visual = Node3D.new()
     _player.add_child(_runner_visual)
 
-    var fur := _material(Color(0.78, 0.69, 0.53))
-    var fur_light := _material(Color(0.91, 0.82, 0.66))
-    var dark := _material(Color(0.12, 0.16, 0.19))
-    var jacket := _material(Color(0.16, 0.40, 0.43))
-    var jacket_light := _material(Color(0.27, 0.57, 0.56))
-    var scarf := _material(Color(0.82, 0.30, 0.20))
-    var pack := _material(Color(0.29, 0.25, 0.23))
-    var shoe := _material(Color(0.11, 0.13, 0.16))
-    var gold := _material(Color(0.92, 0.68, 0.28))
+    var fur := _material(Color(0.90, 0.72, 0.58))
+    var fur_light := _material(Color(1.0, 0.86, 0.73))
+    var dark := _material(Color(0.12, 0.11, 0.25))
+    var jacket := _pixel_material(Color(0.36, 0.25, 0.69), Color(0.20, 0.16, 0.45), Color(0.55, 0.43, 0.88), Color(0.22, 0.84, 0.79))
+    var jacket_light := _pixel_material(Color(0.28, 0.78, 0.73), Color(0.14, 0.46, 0.53), Color(0.55, 0.91, 0.82), Color(1.0, 0.71, 0.57))
+    var scarf := _pixel_material(Color(0.96, 0.34, 0.49), Color(0.69, 0.20, 0.42), Color(1.0, 0.60, 0.59), Color(1.0, 0.82, 0.59))
+    var pack := _pixel_material(Color(0.17, 0.25, 0.42), Color(0.10, 0.14, 0.29), Color(0.30, 0.44, 0.65), Color(0.95, 0.62, 0.55))
+    var shoe := _material(Color(0.15, 0.15, 0.32))
+    var gold := _material(Color(1.0, 0.76, 0.43))
 
     # Backpack sits on the visible back of the runner.
     _add_box(_runner_visual, Vector3(0.58, 0.66, 0.32), pack, Vector3(0.0, 1.18, 0.36))
@@ -269,6 +271,12 @@ func _build_player() -> void:
     # Face details point toward the running direction (-Z).
     _add_box(_runner_visual, Vector3(0.095, 0.13, 0.035), dark, Vector3(-0.17, 2.08, -0.435))
     _add_box(_runner_visual, Vector3(0.095, 0.13, 0.035), dark, Vector3(0.17, 2.08, -0.435))
+    var eye_glint := _material(Color(1.0, 0.91, 0.83), 0.35)
+    var cheek := _material(Color(0.98, 0.48, 0.60), 0.95)
+    _add_box(_runner_visual, Vector3(0.035, 0.04, 0.018), eye_glint, Vector3(-0.19, 2.11, -0.462))
+    _add_box(_runner_visual, Vector3(0.035, 0.04, 0.018), eye_glint, Vector3(0.15, 2.11, -0.462))
+    _add_box(_runner_visual, Vector3(0.11, 0.055, 0.025), cheek, Vector3(-0.30, 1.94, -0.405))
+    _add_box(_runner_visual, Vector3(0.11, 0.055, 0.025), cheek, Vector3(0.30, 1.94, -0.405))
     _add_box(_runner_visual, Vector3(0.105, 0.075, 0.05), scarf, Vector3(0.0, 1.91, -0.47))
     _add_box(_runner_visual, Vector3(0.44, 0.12, 0.04), jacket_light, Vector3(0.0, 1.46, -0.29))
 
@@ -519,10 +527,10 @@ func _spawn_segment(center_z: float) -> void:
     floor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     segment.add_child(floor)
 
-    var edge_material := _material(Color(0.12, 0.19, 0.20))
-    var stripe_material := _material(Color(0.82, 0.65, 0.39))
+    var edge_material := _material(Color(0.15, 0.12, 0.28))
+    var stripe_material := _material(Color(0.58, 0.84, 0.89))
     for side in [-1.0, 1.0]:
-        _add_box(segment, Vector3(0.32, 0.30, SEGMENT_LENGTH), edge_material, Vector3(side * 4.16, -0.12, 0.0))
+        _add_box(segment, Vector3(0.32, 0.30, SEGMENT_LENGTH), edge_material, Vector3(side * 3.28, -0.12, 0.0))
         for marker_z in [-7.0, 0.0, 7.0]:
             _add_box(segment, Vector3(0.055, 0.018, 3.0), stripe_material, Vector3(side * 1.17, -0.008, marker_z))
 
@@ -533,7 +541,7 @@ func _spawn_segment(center_z: float) -> void:
             tree.billboard = BaseMaterial3D.BILLBOARD_ENABLED
             tree.shaded = false
             tree.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-            tree.position = Vector3(side * randf_range(6.1, 8.1), 2.6, randf_range(-8.0, 8.0))
+            tree.position = Vector3(side * randf_range(4.8, 6.8), 2.6, randf_range(-8.0, 8.0))
             tree.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
             segment.add_child(tree)
 
@@ -571,10 +579,10 @@ func _spawn_obstacle(lane: int, z: float, kind: String) -> void:
     root.position = Vector3(float(lane) * LANE_WIDTH, 0.0, z)
     add_child(root)
 
-    var wood := _material(Color(0.48, 0.29, 0.20))
-    var wood_light := _material(Color(0.75, 0.48, 0.27))
-    var warning := _material(Color(0.91, 0.69, 0.31))
-    var dark := _material(Color(0.14, 0.19, 0.20))
+    var wood := _pixel_material(Color(0.67, 0.31, 0.40), Color(0.40, 0.18, 0.34), Color(0.88, 0.49, 0.47), Color(1.0, 0.78, 0.56))
+    var wood_light := _material(Color(0.96, 0.57, 0.47))
+    var warning := _material(Color(1.0, 0.77, 0.46))
+    var dark := _material(Color(0.15, 0.15, 0.32))
 
     if kind == "overhead":
         _add_box(root, Vector3(0.16, 1.75, 0.22), dark, Vector3(-0.70, 0.87, 0.0))
@@ -600,7 +608,7 @@ func _spawn_coin(lane: int, z: float) -> void:
     disc.bottom_radius = 0.34
     disc.height = 0.12
     disc.radial_segments = 10
-    var coin_material := _material(Color(1.0, 0.73, 0.27), 0.35)
+    var coin_material := _material(Color(1.0, 0.63, 0.40), 0.35)
     _make_mesh(coin, disc, coin_material, Vector3.ZERO, Vector3(PI / 2.0, 0.0, 0.0))
 
     var center := SphereMesh.new()
@@ -675,9 +683,9 @@ func _check_collisions() -> void:
 func _update_camera(delta: float) -> void:
     if not is_instance_valid(_camera) or not is_instance_valid(_player):
         return
-    var target_position := _player.position + Vector3(0.0, 4.7, 8.8)
+    var target_position := _player.position + Vector3(0.0, 5.1, 10.0)
     _camera.position = _camera.position.lerp(target_position, minf(1.0, delta * 4.8))
-    _camera.look_at(_player.position + Vector3(0.0, 1.15, -7.0), Vector3.UP)
+    _camera.look_at(_player.position + Vector3(0.0, 1.1, -7.5), Vector3.UP)
 
 
 func _update_hud() -> void:
@@ -719,7 +727,7 @@ func _toggle_pause() -> void:
     _paused = not _paused
     _pause_button.text = "▶" if _paused else "Ⅱ"
     if is_instance_valid(_hint_label):
-        _hint_label.text = "PAUSA" if _paused else "CAMBIA DE CARRIL  ·  SALTA  ·  DESLÍZATE"
+        _hint_label.text = "PAUSA · TOCA ▶ PARA CONTINUAR" if _paused else "DESLIZA ← → CAMBIAR CARRIL   ·   ↑ SALTAR   ·   ↓ DESLIZAR"
         _hint_label.visible = _paused or _elapsed < 8.0
 
 
@@ -753,15 +761,33 @@ func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
             _touch_origin = event.position
-        else:
+        elif _running and not _paused:
             var swipe: Vector2 = event.position - _touch_origin
-            if swipe.length() > 70.0:
+            if swipe.length() > 48.0:
                 if absf(swipe.x) > absf(swipe.y):
                     _handle_button("right" if swipe.x > 0.0 else "left")
                 elif swipe.y < 0.0:
                     _handle_button("jump")
                 else:
                     _handle_button("slide")
+
+
+func _pixel_material(base: Color, shadow: Color, highlight: Color, accent: Color) -> StandardMaterial3D:
+    var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+    image.fill(base)
+    for y in range(16):
+        for x in range(16):
+            if ((x * 5 + y * 3) % 19) == 0:
+                image.set_pixel(x, y, shadow)
+            elif ((x * 7 + y * 11) % 29) == 0:
+                image.set_pixel(x, y, highlight)
+            elif (x % 8 == 2 and y % 8 == 3) or (x % 8 == 3 and y % 8 == 3):
+                image.set_pixel(x, y, accent)
+    var material := StandardMaterial3D.new()
+    material.albedo_texture = ImageTexture.create_from_image(image)
+    material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+    material.roughness = 0.92
+    return material
 
 
 func _material(color: Color, roughness: float = 0.88) -> StandardMaterial3D:
