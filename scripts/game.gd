@@ -357,108 +357,196 @@ func _build_ui() -> void:
         retro.material = retro_material
     root.add_child(retro)
 
-    _score_label = _make_label(root, "DISTANCIA 00000 m", Vector2(26.0, 22.0), Vector2(430.0, 54.0), 30, Color(1.0, 0.91, 0.73))
-    _coin_label = _make_label(root, "◆  000", Vector2(26.0, 77.0), Vector2(220.0, 38.0), 22, Color(1.0, 0.75, 0.34))
-    _hint_label = _make_label(root, "CAMBIA DE CARRIL  ·  SALTA  ·  DESLÍZATE", Vector2(0.0, 0.0), Vector2(520.0, 34.0), 15, Color(0.82, 0.88, 0.88))
+    _score_label = _make_label(root, "DISTANCIA 00000 m", Vector2(24.0, 22.0), Vector2(360.0, 42.0), 23, Color(1.0, 0.91, 0.83))
+    _coin_label = _make_label(root, "◆  000", Vector2(24.0, 64.0), Vector2(180.0, 34.0), 19, Color(1.0, 0.73, 0.48))
+    _hint_label = _make_label(root, "DESLIZA ← → CAMBIAR CARRIL   ·   ↑ SALTAR   ·   ↓ DESLIZAR", Vector2.ZERO, Vector2(610.0, 46.0), 13, Color(0.93, 0.87, 0.95))
     _hint_label.anchor_left = 0.5
     _hint_label.anchor_right = 0.5
-    _hint_label.anchor_top = 0.75
-    _hint_label.anchor_bottom = 0.75
-    _hint_label.offset_left = -260.0
-    _hint_label.offset_right = 260.0
-    _hint_label.offset_top = -38.0
-    _hint_label.offset_bottom = -4.0
+    _hint_label.anchor_top = 0.79
+    _hint_label.anchor_bottom = 0.79
+    _hint_label.offset_left = -305.0
+    _hint_label.offset_right = 305.0
+    _hint_label.offset_top = -23.0
+    _hint_label.offset_bottom = 23.0
     _hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    _hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-    _pause_button = _make_button(root, "Ⅱ", Vector2(88.0, 58.0), 24)
+    _pause_button = _make_button(root, "Ⅱ", Vector2(72.0, 54.0), 22)
     _pause_button.anchor_left = 1.0
     _pause_button.anchor_right = 1.0
     _pause_button.anchor_top = 0.0
     _pause_button.anchor_bottom = 0.0
-    _pause_button.offset_left = -112.0
-    _pause_button.offset_right = -24.0
-    _pause_button.offset_top = 24.0
-    _pause_button.offset_bottom = 82.0
+    _pause_button.offset_left = -94.0
+    _pause_button.offset_right = -22.0
+    _pause_button.offset_top = 20.0
+    _pause_button.offset_bottom = 74.0
     _pause_button.pressed.connect(_toggle_pause)
 
-    var touch_bar := HBoxContainer.new()
-    touch_bar.anchor_left = 0.055
-    touch_bar.anchor_right = 0.945
-    touch_bar.anchor_top = 0.855
-    touch_bar.anchor_bottom = 0.975
-    touch_bar.add_theme_constant_override("separation", 12)
-    root.add_child(touch_bar)
-
-    var actions := [
-        {"text": "◀", "action": "left"},
-        {"text": "▶", "action": "right"},
-        {"text": "SALTAR", "action": "jump"},
-        {"text": "DESLIZAR", "action": "slide"}
-    ]
-    for item in actions:
-        var button := Button.new()
-        button.text = item["text"]
-        button.custom_minimum_size = Vector2(90.0, 58.0)
-        button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        button.add_theme_font_size_override("font_size", 19 if item["action"] != "slide" else 16)
-        _style_button(button)
-        button.focus_mode = Control.FOCUS_NONE
-        touch_bar.add_child(button)
-        button.pressed.connect(_handle_button.bind(item["action"]))
+    _score_label.visible = false
+    _coin_label.visible = false
+    _hint_label.visible = false
+    _pause_button.visible = false
 
     _game_over_layer = Control.new()
     _game_over_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _game_over_layer.visible = false
     root.add_child(_game_over_layer)
 
-    var shade := ColorRect.new()
-    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.color = Color(0.025, 0.04, 0.065, 0.82)
-    _game_over_layer.add_child(shade)
+    var game_over_shade := ColorRect.new()
+    game_over_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    game_over_shade.color = Color(0.035, 0.025, 0.09, 0.78)
+    _game_over_layer.add_child(game_over_shade)
 
-    var panel := PanelContainer.new()
-    panel.anchor_left = 0.5
-    panel.anchor_right = 0.5
-    panel.anchor_top = 0.5
-    panel.anchor_bottom = 0.5
-    panel.offset_left = -220.0
-    panel.offset_right = 220.0
-    panel.offset_top = -170.0
-    panel.offset_bottom = 170.0
-    var panel_style := StyleBoxFlat.new()
-    panel_style.bg_color = Color(0.08, 0.13, 0.17, 0.97)
-    panel_style.border_color = Color(0.36, 0.61, 0.58)
-    panel_style.set_border_width_all(2)
-    panel_style.set_corner_radius_all(16)
-    panel.add_theme_stylebox_override("panel", panel_style)
-    _game_over_layer.add_child(panel)
+    var game_over_panel := PanelContainer.new()
+    game_over_panel.anchor_left = 0.5
+    game_over_panel.anchor_right = 0.5
+    game_over_panel.anchor_top = 0.5
+    game_over_panel.anchor_bottom = 0.5
+    game_over_panel.offset_left = -235.0
+    game_over_panel.offset_right = 235.0
+    game_over_panel.offset_top = -180.0
+    game_over_panel.offset_bottom = 180.0
+    game_over_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.12, 0.08, 0.24, 0.98), Color(0.55, 0.42, 0.84)))
+    _game_over_layer.add_child(game_over_panel)
 
-    var content := VBoxContainer.new()
-    content.alignment = BoxContainer.ALIGNMENT_CENTER
-    content.add_theme_constant_override("separation", 16)
-    panel.add_child(content)
+    var game_over_content := VBoxContainer.new()
+    game_over_content.alignment = BoxContainer.ALIGNMENT_CENTER
+    game_over_content.add_theme_constant_override("separation", 18)
+    game_over_panel.add_child(game_over_content)
 
-    var title := Label.new()
-    title.text = "FIN DE LA CARRERA"
-    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 28)
-    title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.65))
-    content.add_child(title)
+    var game_over_title := Label.new()
+    game_over_title.text = "FIN DE LA CARRERA"
+    game_over_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    game_over_title.add_theme_font_size_override("font_size", 26)
+    game_over_title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.68))
+    game_over_content.add_child(game_over_title)
 
     _game_over_score = Label.new()
     _game_over_score.text = "Distancia: 0 m"
     _game_over_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    _game_over_score.add_theme_font_size_override("font_size", 20)
-    _game_over_score.add_theme_color_override("font_color", Color(0.88, 0.92, 0.89))
-    content.add_child(_game_over_score)
+    _game_over_score.add_theme_font_size_override("font_size", 19)
+    _game_over_score.add_theme_color_override("font_color", Color(0.91, 0.88, 1.0))
+    game_over_content.add_child(_game_over_score)
 
     var restart := Button.new()
     restart.text = "VOLVER A CORRER"
-    restart.custom_minimum_size = Vector2(260.0, 58.0)
+    restart.custom_minimum_size = Vector2(270.0, 58.0)
     restart.add_theme_font_size_override("font_size", 18)
     _style_button(restart)
     restart.pressed.connect(_restart)
-    content.add_child(restart)
+    game_over_content.add_child(restart)
+
+    _start_layer = Control.new()
+    _start_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _start_layer.visible = true
+    root.add_child(_start_layer)
+
+    var menu_shade := ColorRect.new()
+    menu_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    menu_shade.color = Color(0.045, 0.025, 0.12, 0.58)
+    menu_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _start_layer.add_child(menu_shade)
+
+    var menu_panel := PanelContainer.new()
+    menu_panel.anchor_left = 0.5
+    menu_panel.anchor_right = 0.5
+    menu_panel.anchor_top = 0.5
+    menu_panel.anchor_bottom = 0.5
+    menu_panel.offset_left = -245.0
+    menu_panel.offset_right = 245.0
+    menu_panel.offset_top = -265.0
+    menu_panel.offset_bottom = 265.0
+    menu_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.13, 0.08, 0.27, 0.96), Color(0.55, 0.40, 0.82)))
+    _start_layer.add_child(menu_panel)
+
+    var menu_content := VBoxContainer.new()
+    menu_content.alignment = BoxContainer.ALIGNMENT_CENTER
+    menu_content.add_theme_constant_override("separation", 19)
+    menu_panel.add_child(menu_content)
+
+    var eyebrow := Label.new()
+    eyebrow.text = "UNA AVENTURA EN MOVIMIENTO"
+    eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    eyebrow.add_theme_font_size_override("font_size", 13)
+    eyebrow.add_theme_color_override("font_color", Color(0.48, 0.91, 0.83))
+    menu_content.add_child(eyebrow)
+
+    var menu_title := Label.new()
+    menu_title.text = "RUNNER"
+    menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    menu_title.add_theme_font_size_override("font_size", 58)
+    menu_title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.68))
+    menu_title.add_theme_color_override("font_shadow_color", Color(0.42, 0.19, 0.53))
+    menu_title.add_theme_constant_override("shadow_offset_x", 3)
+    menu_title.add_theme_constant_override("shadow_offset_y", 4)
+    menu_content.add_child(menu_title)
+
+    var subtitle := Label.new()
+    subtitle.text = "Corre, esquiva y recoge monedas.\n¡Cada carrera es diferente!"
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    subtitle.add_theme_font_size_override("font_size", 17)
+    subtitle.add_theme_color_override("font_color", Color(0.92, 0.86, 0.98))
+    menu_content.add_child(subtitle)
+
+    var accent := ColorRect.new()
+    accent.custom_minimum_size = Vector2(150.0, 3.0)
+    accent.color = Color(0.34, 0.83, 0.77)
+    accent.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    menu_content.add_child(accent)
+
+    var controls_title := Label.new()
+    controls_title.text = "CONTROLES POR DESLIZAMIENTO"
+    controls_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    controls_title.add_theme_font_size_override("font_size", 14)
+    controls_title.add_theme_color_override("font_color", Color(1.0, 0.77, 0.62))
+    menu_content.add_child(controls_title)
+
+    var controls := Label.new()
+    controls.text = "←  →   Cambiar de carril\n↑       Saltar\n↓       Deslizarse"
+    controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    controls.add_theme_font_size_override("font_size", 18)
+    controls.add_theme_color_override("font_color", Color(0.93, 0.91, 1.0))
+    controls.add_theme_constant_override("line_spacing", 7)
+    menu_content.add_child(controls)
+
+    _start_button = Button.new()
+    _start_button.text = "JUGAR"
+    _start_button.custom_minimum_size = Vector2(290.0, 68.0)
+    _start_button.add_theme_font_size_override("font_size", 23)
+    _style_button(_start_button)
+    _start_button.pressed.connect(_start_game)
+    menu_content.add_child(_start_button)
+
+    var footer := Label.new()
+    footer.text = "NOMBRE PROVISIONAL  ·  BETA 0.2"
+    footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    footer.add_theme_font_size_override("font_size", 11)
+    footer.add_theme_color_override("font_color", Color(0.68, 0.62, 0.79))
+    menu_content.add_child(footer)
+
+
+func _make_panel_style(background: Color, border_color: Color) -> StyleBoxFlat:
+    var style := StyleBoxFlat.new()
+    style.bg_color = background
+    style.border_color = border_color
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(22)
+    style.set_content_margin_all(24)
+    return style
+
+
+func _start_game() -> void:
+    if _running:
+        return
+    _running = true
+    _paused = false
+    _start_layer.visible = false
+    _score_label.visible = true
+    _coin_label.visible = true
+    _hint_label.visible = true
+    _hint_label.text = "DESLIZA ← → CAMBIAR CARRIL   ·   ↑ SALTAR   ·   ↓ DESLIZAR"
+    _pause_button.visible = true
 
 
 func _make_label(parent: Control, text: String, position: Vector2, size: Vector2, font_size: int, color: Color) -> Label:
